@@ -13,12 +13,30 @@ public class InventoryService {
 
     private final ProductRepository repository;
 
-    public InventoryService(ProductRepository repository) {
+   
+
+    private final RestockRequestRepository restockRepository;
+
+    public InventoryService(ProductRepository repository, RestockRequestRepository restockRepository) {
         this.repository = repository;
+        this.restockRepository = restockRepository;
+    }
+    
+    
+ // Une ligne en base par produit manquant
+    public List<RestockRequest> createRestockRequests(Long orderId, List<MissingItem> missing) {
+        List<RestockRequest> created = new ArrayList<>();
+        for (MissingItem item : missing) {
+            RestockRequest request = new RestockRequest(orderId, item.productId(), item.missingQuantity());
+            created.add(restockRepository.save(request));
+        }
+        return created;
     }
 
-    
-    
+    // Toutes les demandes en attente
+    public List<RestockRequest> getAllRestockRequests() {
+        return restockRepository.findAll();
+    } 
    public List<Product> getAllProducts(){
 	   
 	   return repository.findAll();
@@ -48,15 +66,12 @@ public class InventoryService {
         return Optional.of(repository.save(product));
     }
    
-    public Boolean deleteProduct(Long id) {
-    	if(repository.findById(id)== null) {
-    		return false ;
-    	} else {
-    	
-    	repository.deleteById(id)
-    	;
-    	return true ;
-    			}
+    public boolean deleteProduct(Long id) {
+        if (!repository.existsById(id)) {
+            return false;
+        }
+        repository.deleteById(id);
+        return true;
     }
     @Transactional
     public ReservationResponse reserve(List<ReservationItem> items) {
