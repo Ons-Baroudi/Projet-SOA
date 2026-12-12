@@ -60,4 +60,22 @@ public class OrderService {
     public Optional<Order> getOrder(Long id) {
         return repository.findById(id);
     }
+    
+    public Optional<Order> updateStatus(Long id, OrderStatus status) {
+        Optional<Order> existing = repository.findById(id);
+        if (existing.isEmpty()) {
+            return Optional.empty();
+        }
+        Order order = existing.get();
+        order.setStatus(status);
+        return Optional.of(repository.save(order));
+    }
+
+    public boolean deleteOrder(Long id) {
+        if (!repository.existsById(id)) {
+            return false;
+        }
+        repository.deleteById(id);
+        return true;
+    }
 }
