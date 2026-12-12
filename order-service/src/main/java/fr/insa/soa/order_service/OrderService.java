@@ -3,7 +3,9 @@ package fr.insa.soa.order_service;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
        
 @Service
@@ -11,14 +13,22 @@ public class OrderService {
 
     private final OrderRepository repository;
     private final InventoryClient inventoryClient;
+    private final CustomerService customerService;
 
-    public OrderService(OrderRepository repository, InventoryClient inventoryClient) {
+
+    public OrderService(OrderRepository repository, InventoryClient inventoryClient,CustomerService customerService) {
         this.repository = repository;
         this.inventoryClient = inventoryClient;
+        this.customerService = customerService;
+
     }
 
     public Order createOrder(CreateOrderRequest request) {
-        // 1. Transformer les lignes de commande en lignes de réservation
+    	  // 0. Le client doit exister, sinon on refuse AVANT de toucher au stock
+        if (!customerService.exists(request.customerId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Client inconnu : " + request.customerId());
+        }
+    	// 1. Transformer les lignes de commande en lignes de réservation
         List<ReservationItem> items = request.lines().stream()
                 .map(l -> new ReservationItem(l.productId(), l.quantity()))
                 .toList();
