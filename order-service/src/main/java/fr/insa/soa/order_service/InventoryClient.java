@@ -1,6 +1,6 @@
 package fr.insa.soa.order_service;
 
-import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -10,8 +10,8 @@ public class InventoryClient {
 
     private final RestClient restClient;
 
-    public InventoryClient(@Value("${inventory.url}") String inventoryUrl) {
-        this.restClient = RestClient.create(inventoryUrl);
+    public InventoryClient(RestClient.Builder builder) {
+        this.restClient = builder.baseUrl("http://inventory-service").build();
     }
 
     public ReservationResponse reserve(ReservationRequest request) {
