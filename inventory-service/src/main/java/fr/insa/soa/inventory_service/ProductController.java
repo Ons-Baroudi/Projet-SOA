@@ -47,7 +47,7 @@ public class ProductController {
 	              .orElse(ResponseEntity.notFound().build());
 	  }
 	  @DeleteMapping("/products/{id}")
-	  ResponseEntity<Void> deleteEmployee(@PathVariable Long id) {
+	   ResponseEntity<Void> deleteProduct(@PathVariable Long id) { 
 		  if (!service.deleteProduct(id)) {
 		        return ResponseEntity.notFound().build();
 		    }

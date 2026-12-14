@@ -9,7 +9,7 @@ import jakarta.persistence.Id;
 public class Product {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)   // IDENTITY : id simples 1, 2, 3...
+    @GeneratedValue(strategy = GenerationType.IDENTITY)   
     private Long id;
     private String name;
     private Double price;
@@ -24,9 +24,9 @@ public class Product {
         this.quantity = quantity;
     }
 
-    @Override   // O majuscule
+    @Override   
     public String toString() {
-        // %d pour les entiers (id, quantity), %.2f pour le prix (Double), %s pour le texte
+ 
         return String.format("Product[id=%d, name='%s', price=%.2f, quantity=%d]",
                 id, name, price, quantity);
     }
@@ -43,7 +43,7 @@ public class Product {
         this.name = name;
     }
 
-    public Double getPrice() {        // ajouté : sinon le prix n'apparaît pas dans le JSON
+    public Double getPrice() {       
         return price;
     }
 
@@ -55,7 +55,7 @@ public class Product {
         return quantity;
     }
 
-    public void setQuantity(int quantity) {   // indispensable pour décrémenter le stock
+    public void setQuantity(int quantity) {  
         this.quantity = quantity;
     }
 }
